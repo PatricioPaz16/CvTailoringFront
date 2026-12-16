@@ -1,0 +1,319 @@
+@for (section of sections; track section.id) {
+  @let open = store.activeSection() === section.id;
+  <section [id]="'section-' + section.id">
+    <h2>
+      <button type="button" class="toggle" [attr.aria-expanded]="open" (click)="toggle(section.id)">
+        {{ section.label }}
+        @if (count(section.id); as total) {
+          <span class="muted">{{ total }}</span>
+        }
+        <span class="material-icons" aria-hidden="true">{{
+          open ? 'expand_less' : 'expand_more'
+        }}</span>
+      </button>
+    </h2>
+
+    @if (open) {
+      <div class="body">
+        @switch (section.id) {
+          @case ('contact') {
+            @let contact = cv().contact;
+            <app-text-field
+              label="Nombre completo"
+              [value]="contact.fullName"
+              (valueChange)="patchContact({ fullName: $event })"
+            />
+            <app-text-field
+              label="Titular profesional"
+              [value]="contact.headline"
+              (valueChange)="patchContact({ headline: $event })"
+            />
+            <app-text-field
+              label="Correo"
+              type="email"
+              [value]="contact.email"
+              (valueChange)="patchContact({ email: $event })"
+            />
+            <div class="row">
+              <app-text-field
+                label="Teléfono"
+                type="tel"
+                [value]="contact.phone"
+                (valueChange)="patchContact({ phone: $event })"
+              />
+              <app-text-field
+                label="Ubicación"
+                [value]="contact.location"
+                (valueChange)="patchContact({ location: $event })"
+              />
+            </div>
+            @for (link of contact.links; track $index) {
+              <div class="inline">
+                <app-text-field
+                  [label]="'Enlace ' + ($index + 1)"
+                  type="url"
+                  [value]="link.url"
+                  (valueChange)="patchLink($index, { url: $event })"
+                />
+                <app-item-actions
+                  [index]="$index"
+                  [count]="$count"
+                  [label]="'enlace ' + ($index + 1)"
+                  (move)="moveLink($index, $event)"
+                  (remove)="removeLink($index)"
+                />
+              </div>
+            }
+            <button type="button" class="btn" (click)="addLink()">Añadir enlace</button>
+          }
+
+          @case ('summary') {
+            <app-text-field
+              label="De 2 a 4 frases: quién eres, qué haces y qué has logrado"
+              [multiline]="true"
+              [value]="cv().summary"
+              (valueChange)="setSummary($event)"
+            />
+          }
+
+          @case ('experience') {
+            @for (job of cv().experience; track $index) {
+              @let i = $index;
+              <div class="item">
+                <div class="item-head">
+                  <strong>{{ job.role || 'Nueva experiencia' }}</strong>
+                  <app-item-actions
+                    [index]="i"
+                    [count]="$count"
+                    [label]="job.role || 'experiencia'"
+                    (move)="move('experience', i, $event)"
+                    (remove)="remove('experience', i)"
+                  />
+                </div>
+                <app-text-field
+                  label="Cargo"
+                  [value]="job.role"
+                  (valueChange)="patch('experience', i, { role: $event })"
+                />
+                <div class="row">
+                  <app-text-field
+                    label="Empresa"
+                    [value]="job.company"
+                    (valueChange)="patch('experience', i, { company: $event })"
+                  />
+                  <app-text-field
+                    label="Ubicación"
+                    [value]="job.location"
+                    (valueChange)="patch('experience', i, { location: $event })"
+                  />
+                  <app-text-field
+                    label="Inicio"
+                    [value]="job.start"
+                    (valueChange)="patch('experience', i, { start: $event })"
+                  />
+                  <app-text-field
+                    label="Fin"
+                    [value]="job.end"
+                    (valueChange)="patch('experience', i, { end: $event })"
+                  />
+                </div>
+                @for (bullet of job.bullets; track $index) {
+                  <div class="inline">
+                    <app-text-field
+                      [label]="'Logro ' + ($index + 1)"
+                      [multiline]="true"
+                      [value]="bullet"
+                      (valueChange)="setBullet(i, $index, $event)"
+                    />
+                    <app-item-actions
+                      [index]="$index"
+                      [count]="$count"
+                      [label]="'logro ' + ($index + 1)"
+                      (move)="moveBullet(i, $index, $event)"
+                      (remove)="removeBullet(i, $index)"
+                    />
+                  </div>
+                }
+                <button type="button" class="link-btn" (click)="addBullet(i)">Añadir logro</button>
+              </div>
+            }
+            <button type="button" class="btn" (click)="add('experience')">
+              Añadir experiencia
+            </button>
+          }
+
+          @case ('projects') {
+            @for (project of cv().projects; track $index) {
+              <div class="item">
+                <div class="item-head">
+                  <strong>{{ project.name || 'Nuevo proyecto' }}</strong>
+                  <app-item-actions
+                    [index]="$index"
+                    [count]="$count"
+                    [label]="project.name || 'proyecto'"
+                    (move)="move('projects', $index, $event)"
+                    (remove)="remove('projects', $index)"
+                  />
+                </div>
+                <app-text-field
+                  label="Nombre"
+                  [value]="project.name"
+                  (valueChange)="patch('projects', $index, { name: $event })"
+                />
+                <app-text-field
+                  label="Enlace"
+                  type="url"
+                  [value]="project.url"
+                  (valueChange)="patch('projects', $index, { url: $event })"
+                />
+                <app-text-field
+                  label="Descripción"
+                  [multiline]="true"
+                  [value]="project.description"
+                  (valueChange)="patch('projects', $index, { description: $event })"
+                />
+                <app-list-field
+                  label="Tecnologías, separadas por comas"
+                  [items]="project.tech"
+                  (itemsChange)="patch('projects', $index, { tech: $event })"
+                />
+              </div>
+            }
+            <button type="button" class="btn" (click)="add('projects')">Añadir proyecto</button>
+          }
+
+          @case ('education') {
+            @for (item of cv().education; track $index) {
+              <div class="item">
+                <div class="item-head">
+                  <strong>{{ item.degree || 'Nuevo estudio' }}</strong>
+                  <app-item-actions
+                    [index]="$index"
+                    [count]="$count"
+                    [label]="item.degree || 'estudio'"
+                    (move)="move('education', $index, $event)"
+                    (remove)="remove('education', $index)"
+                  />
+                </div>
+                <app-text-field
+                  label="Título"
+                  [value]="item.degree"
+                  (valueChange)="patch('education', $index, { degree: $event })"
+                />
+                <app-text-field
+                  label="Institución"
+                  [value]="item.institution"
+                  (valueChange)="patch('education', $index, { institution: $event })"
+                />
+                <div class="row">
+                  <app-text-field
+                    label="Inicio"
+                    [value]="item.start"
+                    (valueChange)="patch('education', $index, { start: $event })"
+                  />
+                  <app-text-field
+                    label="Fin"
+                    [value]="item.end"
+                    (valueChange)="patch('education', $index, { end: $event })"
+                  />
+                </div>
+                <app-text-field
+                  label="Detalles"
+                  [multiline]="true"
+                  [value]="item.details"
+                  (valueChange)="patch('education', $index, { details: $event })"
+                />
+              </div>
+            }
+            <button type="button" class="btn" (click)="add('education')">Añadir estudio</button>
+          }
+
+          @case ('skills') {
+            @for (group of cv().skills; track $index) {
+              <div class="item">
+                <div class="item-head">
+                  <strong>{{ group.name || 'Grupo ' + ($index + 1) }}</strong>
+                  <app-item-actions
+                    [index]="$index"
+                    [count]="$count"
+                    [label]="group.name || 'grupo ' + ($index + 1)"
+                    (move)="move('skills', $index, $event)"
+                    (remove)="remove('skills', $index)"
+                  />
+                </div>
+                <app-text-field
+                  label="Nombre del grupo"
+                  [value]="group.name"
+                  (valueChange)="patch('skills', $index, { name: $event })"
+                />
+                <app-list-field
+                  label="Habilidades, separadas por comas"
+                  [items]="group.items"
+                  (itemsChange)="patch('skills', $index, { items: $event })"
+                />
+              </div>
+            }
+            <button type="button" class="btn" (click)="add('skills')">Añadir grupo</button>
+          }
+
+          @case ('languages') {
+            @for (item of cv().languages; track $index) {
+              <div class="inline">
+                <div class="row">
+                  <app-text-field
+                    label="Idioma"
+                    [value]="item.name"
+                    (valueChange)="patch('languages', $index, { name: $event })"
+                  />
+                  <app-text-field
+                    label="Nivel"
+                    placeholder="B2, nativo…"
+                    [value]="item.level"
+                    (valueChange)="patch('languages', $index, { level: $event })"
+                  />
+                </div>
+                <app-item-actions
+                  [index]="$index"
+                  [count]="$count"
+                  [label]="item.name || 'idioma'"
+                  (move)="move('languages', $index, $event)"
+                  (remove)="remove('languages', $index)"
+                />
+              </div>
+            }
+            <button type="button" class="btn" (click)="add('languages')">Añadir idioma</button>
+          }
+
+          @case ('extras') {
+            @for (extra of cv().extras; track $index) {
+              <div class="item">
+                <div class="item-head">
+                  <strong>{{ extra.title || 'Nueva sección' }}</strong>
+                  <app-item-actions
+                    [index]="$index"
+                    [count]="$count"
+                    [label]="extra.title || 'sección'"
+                    (move)="move('extras', $index, $event)"
+                    (remove)="remove('extras', $index)"
+                  />
+                </div>
+                <app-text-field
+                  label="Título de la sección"
+                  [value]="extra.title"
+                  (valueChange)="patch('extras', $index, { title: $event })"
+                />
+                <app-list-field
+                  label="Contenido, uno por línea"
+                  separator="&#10;"
+                  [items]="extra.items"
+                  (itemsChange)="patch('extras', $index, { items: $event })"
+                />
+              </div>
+            }
+            <button type="button" class="btn" (click)="add('extras')">Añadir sección</button>
+          }
+        }
+      </div>
+    }
+  </section>
+}

@@ -1,0 +1,111 @@
+@if (store.result(); as result) {
+  @if (store.ats(); as ats) {
+    <header>
+      <h2 class="panel-title">{{ result.offer.title || 'Oferta analizada' }}</h2>
+      @if (offerLine()) {
+        <p class="muted">{{ offerLine() }}</p>
+      }
+    </header>
+
+    @if (result.engine.notice; as notice) {
+      <p class="notice">{{ notice }}</p>
+    }
+
+    <section aria-label="Compatibilidad ATS">
+      <p class="score" aria-live="polite">
+        <span class="score-value">{{ ats.score }}</span>
+        <span class="muted">
+          de 100
+          @if (delta() !== 0) {
+            <br />{{ delta() > 0 ? '+' : '' }}{{ delta() }} frente al original
+          } @else {
+            <br />igual que el original
+          }
+        </span>
+      </p>
+      <dl>
+        @for (item of ats.categories; track item.id) {
+          <div class="category">
+            <dt>{{ item.label }}</dt>
+            <dd>{{ item.score }}/{{ item.max }}</dd>
+            <dd class="muted detail">{{ item.detail }}</dd>
+            <div class="bar" aria-hidden="true">
+              <span [style.width.%]="(item.score / item.max) * 100"></span>
+            </div>
+          </div>
+        }
+      </dl>
+      <p class="muted small">Estimación propia. Cada ATS usa su fórmula y ninguno la publica.</p>
+    </section>
+
+    <section>
+      <h3>Palabras clave de la oferta</h3>
+      @if (ats.missingRequired.length) {
+        <h4>Exigidas que no están en tu CV</h4>
+        <ul class="terms missing">
+          @for (term of ats.missingRequired; track term) {
+            <li>{{ term }}</li>
+          }
+        </ul>
+      }
+      @if (ats.missingPreferred.length) {
+        <h4>Deseables que no están en tu CV</h4>
+        <ul class="terms optional">
+          @for (term of ats.missingPreferred; track term) {
+            <li>{{ term }}</li>
+          }
+        </ul>
+      }
+      @if (ats.matched.length) {
+        <h4>Presentes</h4>
+        <ul class="terms">
+          @for (term of ats.matched; track term) {
+            <li>{{ term }}</li>
+          }
+        </ul>
+      } @else if (!ats.missingRequired.length && !ats.missingPreferred.length) {
+        <p class="muted">No se reconocieron términos concretos en la oferta.</p>
+      }
+    </section>
+
+    @if (ats.suggestions.length) {
+      <section>
+        <h3>Qué mejorar</h3>
+        <ul class="notes">
+          @for (item of ats.suggestions; track item.message) {
+            <li [class.high]="item.severity === 'high'">{{ item.message }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section>
+      <h3>Qué cambió</h3>
+      <ul class="notes">
+        @for (change of result.changes; track change) {
+          <li>{{ change }}</li>
+        }
+      </ul>
+    </section>
+
+    @if (result.discarded.length) {
+      <section>
+        <h3>Descartado por falta de respaldo</h3>
+        <p class="muted small">
+          La IA propuso esto y se quitó porque no aparece en tu CV original.
+        </p>
+        <ul class="notes">
+          @for (item of result.discarded; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      </section>
+    }
+  }
+} @else {
+  <h2 class="panel-title">Análisis ATS</h2>
+  <p class="muted">
+    Cuando adaptes tu CV verás aquí el puntaje, las palabras clave que faltan y qué mejorar. El
+    puntaje se actualiza mientras editas.
+  </p>
+}

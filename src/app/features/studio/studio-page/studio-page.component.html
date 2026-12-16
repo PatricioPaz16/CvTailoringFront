@@ -1,0 +1,86 @@
+<header class="topbar no-print">
+  <p class="brand">CV Tailoring</p>
+  <p class="muted topbar-note">Editor de CV por oferta</p>
+  <div class="topbar-actions">
+    <button type="button" class="link-btn" (click)="reset()">Empezar de cero</button>
+    <button type="button" class="btn" [disabled]="store.isEmpty()" (click)="exportText()">
+      TXT
+    </button>
+    <button type="button" class="btn" [disabled]="store.isEmpty()" (click)="exportJson()">
+      JSON
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="store.isEmpty()"
+      (click)="exportPdf()"
+    >
+      Exportar PDF
+    </button>
+  </div>
+</header>
+
+<div class="side no-print">
+  <nav aria-label="Paneles">
+    @for (item of tabs; track item.id) {
+      <button
+        type="button"
+        [class]="'tab tab-' + item.id"
+        [attr.aria-current]="tab() === item.id ? 'true' : null"
+        (click)="tab.set(item.id)"
+      >
+        {{ item.label }}
+      </button>
+    }
+  </nav>
+  <div class="side-body">
+    @switch (tab()) {
+      @case ('source') {
+        <app-source-panel />
+      }
+      @case ('design') {
+        <app-design-panel />
+      }
+      @case ('ats') {
+        <app-ats-panel />
+      }
+      @default {
+        <app-content-editor />
+      }
+    }
+  </div>
+</div>
+
+<main #desk class="desk" aria-label="Vista previa del CV">
+  <div class="desk-tools no-print">
+    <span class="muted">
+      {{ sheet.pages() === 1 ? '1 página' : 'Unas ' + sheet.pages() + ' páginas' }} A4
+    </span>
+    <span class="zoom">
+      <button type="button" class="icon-btn" aria-label="Alejar" (click)="changeZoom(-0.1)">
+        <span class="material-icons" aria-hidden="true">remove</span>
+      </button>
+      <button type="button" class="link-btn" title="Ajustar al ancho" (click)="fitWidth()">
+        {{ (zoom() * 100).toFixed(0) }} %
+      </button>
+      <button type="button" class="icon-btn" aria-label="Acercar" (click)="changeZoom(0.1)">
+        <span class="material-icons" aria-hidden="true">add</span>
+      </button>
+    </span>
+  </div>
+  <app-cv-sheet
+    #sheet
+    class="sheet"
+    [style.zoom]="zoom()"
+    [cv]="store.cv()"
+    [design]="store.design()"
+    [photo]="store.photo()"
+    [language]="store.language()"
+    [order]="store.template().sections"
+    (sectionPicked)="openSection($event)"
+  />
+</main>
+
+<aside class="analysis no-print" aria-label="Análisis ATS">
+  <app-ats-panel />
+</aside>

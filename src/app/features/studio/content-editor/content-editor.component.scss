@@ -1,0 +1,88 @@
+section {
+  border-bottom: 1px solid var(--line);
+}
+
+h2 {
+  margin: 0;
+  font: inherit;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 20px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--hover);
+  }
+
+  .muted {
+    font-weight: 400;
+  }
+
+  .material-icons {
+    margin-left: auto;
+    font-size: 20px;
+  }
+}
+
+.body {
+  display: grid;
+  gap: 14px;
+  padding: 4px 20px 22px;
+
+  > .btn {
+    justify-self: start;
+  }
+}
+
+.item {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+
+  > .link-btn {
+    justify-self: start;
+  }
+}
+
+.item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  strong {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.row {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  min-width: 0;
+}
+
+.inline {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+
+  > app-text-field {
+    flex: 1;
+  }
+}

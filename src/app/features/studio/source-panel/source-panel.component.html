@@ -1,0 +1,114 @@
+<form (submit)="$event.preventDefault(); tailor()">
+  <div class="source" (dragover)="$event.preventDefault()" (drop)="onDrop('offer', $event)">
+    <div class="source-head">
+      <label class="label" for="offer">Oferta laboral</label>
+      <label class="file-btn">
+        {{ store.busy() === 'offer' ? 'Leyendo…' : 'Subir archivo' }}
+        <input
+          type="file"
+          [accept]="accept"
+          [disabled]="store.busy() !== null"
+          (change)="onFile('offer', $event)"
+        />
+      </label>
+    </div>
+    <textarea
+      id="offer"
+      class="field"
+      rows="10"
+      maxlength="20000"
+      placeholder="Pega la descripción completa: funciones, requisitos y deseables."
+      [value]="store.input().offerText"
+      (input)="store.patchInput({ offerText: $any($event.target).value })"
+    ></textarea>
+  </div>
+
+  <div class="source" (dragover)="$event.preventDefault()" (drop)="onDrop('cv', $event)">
+    <div class="source-head">
+      <label class="label" for="cv">Tu CV actual</label>
+      <label class="file-btn">
+        {{ store.busy() === 'cv' ? 'Leyendo…' : 'Subir archivo' }}
+        <input
+          type="file"
+          [accept]="accept"
+          [disabled]="store.busy() !== null"
+          (change)="onFile('cv', $event)"
+        />
+      </label>
+    </div>
+    <textarea
+      id="cv"
+      class="field"
+      rows="10"
+      maxlength="40000"
+      placeholder="Pega tu CV o sube un PDF, DOCX, TXT o JSON de hasta 5 MB."
+      [value]="store.input().cvText"
+      (input)="store.patchInput({ cvText: $any($event.target).value, cv: null })"
+    ></textarea>
+    @if (store.input().cvFileName; as name) {
+      <p class="muted small">Leído de {{ name }}. Corrige aquí lo que se haya extraído mal.</p>
+    }
+  </div>
+
+  <div class="source">
+    <label class="label" for="language">Idioma del CV final</label>
+    <select
+      id="language"
+      class="field"
+      (change)="store.patchInput({ language: $any($event.target).value })"
+    >
+      @for (option of languages; track option.value) {
+        <option [value]="option.value" [selected]="option.value === store.input().language">
+          {{ option.label }}
+        </option>
+      }
+    </select>
+  </div>
+
+  <details class="source">
+    <summary class="label">Usar mi propia API key (opcional)</summary>
+    <label class="muted small" for="key">
+      No la necesitas. Sirve si la cuota compartida se agota.
+    </label>
+    <input
+      id="key"
+      class="field"
+      type="password"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Pega tu key de Google AI Studio"
+      [value]="store.input().apiKey"
+      (input)="store.patchInput({ apiKey: $any($event.target).value })"
+    />
+    <p class="muted small">
+      <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener"
+        >Crear una key en Google AI Studio</a
+      >. Se guarda solo en esta pestaña.
+    </p>
+  </details>
+
+  <p class="source muted small">
+    Tu CV y la oferta se envían a Google para adaptarlos. En su plan gratuito puede usarlos para
+    mejorar sus productos.
+  </p>
+
+  <div class="submit">
+    @if (store.error(); as error) {
+      <p class="error" role="alert">{{ error }}</p>
+    }
+    <button
+      type="submit"
+      class="btn btn-primary"
+      [disabled]="store.busy() !== null || store.missingInput() !== ''"
+    >
+      {{ store.busy() === 'tailoring' ? 'Adaptando…' : 'Adaptar CV' }}
+    </button>
+    <p class="muted small" aria-live="polite">
+      @if (store.busy() === 'tailoring') {
+        Analizando la oferta y reescribiendo tu CV. Puede tardar un minuto.
+      } @else {
+        {{ store.missingInput() }}
+      }
+    </p>
+  </div>
+</form>

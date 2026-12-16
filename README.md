@@ -1,56 +1,41 @@
-# FrontBase Angular
+# CV Tailoring
 
-Base frontend en **Angular 21** (standalone) para consumir el API NestJS 11 con autenticación por **cookies HttpOnly** (`access_token`, `refresh_token`).
-
-## Requisitos
-
-- Node.js 20.19+ o 22.12+ (recomendado LTS)
-- Backend en `http://localhost:3000` con CORS apuntando a `http://localhost:4200` y `credentials: true`
-
-## Configuración del API
-
-Edita `src/environments/environment.ts`:
-
-```typescript
-export const environment = {
-  production: false,
-  apiUrl: 'http://localhost:3000/api',
-};
-```
-
-En producción, usa `environment.prod.ts` (reemplazo automático en `ng build`) y alinea dominio HTTPS, `SameSite`, `COOKIE_SECURE` y `FRONTEND_URL` en el backend.
-
-## Credenciales de prueba (seed)
-
-| Usuario | Contraseña |
-|---------|------------|
-| `admin@example.com` | `Admin123!` |
-
-## Autenticación (contrato)
-
-- **No** se guardan tokens en `localStorage` / `sessionStorage`.
-- **No** se usa cabecera `Authorization: Bearer`.
-- Todas las peticiones al `apiUrl` envían `withCredentials: true` (interceptor global).
-- Tras login, el navegador almacena cookies HttpOnly; comprueba su presencia en DevTools → Application → Cookies (sin leer valores).
-- Ante `401` en rutas protegidas, el front intenta **una vez** `POST /api/auth/refresh` y reintenta la petición original.
-
-## Scripts
+Editor en **Angular 21** para adaptar un CV a una oferta laboral. Necesita la API de
+`CvTailoringBack` en `http://localhost:3000`.
 
 ```bash
 npm install
-npm start      # http://localhost:4200
-npm run build  # compilación producción
+npm start        # http://localhost:4200
+npm test
+npm run build
 ```
 
-## Rutas
+La URL de la API está en `src/environments/`. Cambia `environment.prod.ts` antes de publicar.
 
-| Ruta | Descripción |
-|------|-------------|
-| `/login` | Formulario de acceso |
-| `/dashboard` | Panel autenticado |
-| `/admin/users` | Listado de usuarios (rol `ADMIN`) |
+## Estructura
 
-## Referencias backend
+```
+src/app/features/studio/
+├── studio-page/      Contenedor: paneles, lienzo, zoom y exportación
+├── source-panel/     Oferta, CV, idioma y API key
+├── content-editor/   Edición de todos los bloques
+├── design-panel/     Plantilla, color, espaciado y foto
+├── ats-panel/        Puntaje, keywords, sugerencias y cambios
+├── cv-sheet/         El documento: lo que se ve es lo que se imprime
+├── photo-frame/, item-actions/, text-field/, list-field/
+├── services/         StudioStore (signals) y TailoringApiService
+├── models/           Contratos compartidos con la API y opciones de diseño
+└── utils/            Exportación, títulos y foto
+```
 
-- Swagger: `http://localhost:3000/api/docs`
-- Health: `GET /api/health`
+## Notas
+
+- El estado vive en `sessionStorage`: resiste una recarga y desaparece al cerrar la pestaña.
+- La foto se reduce y encuadra en el navegador. Nunca se envía al servidor.
+- El PDF se genera con la impresión del navegador, con texto seleccionable. Usa Chrome o Edge 130+
+  para conservar los márgenes en todas las páginas.
+- En `cv-sheet` no uses `position` en los textos: cambia el orden en que se escriben en el PDF y un
+  ATS los leería desordenados.
+- Para añadir una plantilla: una entrada en `models/design.options.ts` y un bloque `.tpl-*` en
+  `cv-sheet.component.scss`.
+- Las pantallas de login y usuarios de la plantilla base siguen en el código sin ruta activa.

@@ -1,0 +1,149 @@
+:host {
+  display: block;
+  padding: 20px;
+}
+
+fieldset {
+  margin: 0 0 28px;
+  padding: 0;
+  border: 0;
+
+  > p {
+    margin: 8px 0 0;
+  }
+}
+
+.template {
+  display: grid;
+  grid-template-columns: auto 52px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+
+  strong,
+  .small {
+    display: block;
+    font-weight: 500;
+  }
+
+  .muted {
+    font-weight: 400;
+  }
+}
+
+.recommended {
+  color: var(--ok);
+}
+
+.thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 66px;
+  padding: 7px 6px;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+
+  i {
+    height: 3px;
+    background: #b9c0c7;
+  }
+
+  i:first-child {
+    width: 70%;
+    height: 6px;
+    background: var(--ink);
+  }
+}
+
+.thumb-corporate i:nth-child(3) {
+  border-top: 1px solid var(--ink);
+  background: none;
+}
+
+.thumb-technical i:nth-child(2) {
+  height: 2px;
+  background: var(--ink);
+}
+
+.thumb-contemporary i:nth-child(n + 2) {
+  margin-left: 14px;
+}
+
+.accents {
+  display: flex;
+  gap: 10px;
+}
+
+.accent {
+  position: relative;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  span {
+    display: block;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 3px solid var(--panel);
+    box-shadow: 0 0 0 1px var(--line-strong);
+  }
+
+  input:checked + span {
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+}
+
+.photo-editor {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 16px;
+}
+
+.crop {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+
+  &.dragging {
+    cursor: grabbing;
+  }
+}
+
+.sliders {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  input {
+    display: block;
+    width: 100%;
+    accent-color: var(--action);
+  }
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.photo-actions {
+  display: flex;
+  gap: 16px;
+  margin: 8px 0;
+}

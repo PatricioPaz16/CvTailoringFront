@@ -1,0 +1,175 @@
+<article>
+  <header (click)="sectionPicked.emit('contact')">
+    <div class="identity">
+      <h1>{{ cv().contact.fullName || 'Tu nombre' }}</h1>
+      @if (cv().contact.headline) {
+        <p class="headline">{{ cv().contact.headline }}</p>
+      }
+      <ul class="contact">
+        @if (cv().contact.email; as email) {
+          <li>
+            <a [href]="'mailto:' + email">{{ email }}</a>
+          </li>
+        }
+        @if (cv().contact.phone; as phone) {
+          <li>{{ phone }}</li>
+        }
+        @if (cv().contact.location; as location) {
+          <li>{{ location }}</li>
+        }
+        @for (link of cv().contact.links; track $index) {
+          @if (link.url) {
+            <li>
+              <a [href]="href(link.url)" target="_blank" rel="noopener">{{
+                displayUrl(link.url)
+              }}</a>
+            </li>
+          }
+        }
+      </ul>
+    </div>
+    @if (photo(); as image) {
+      @if (image.visible) {
+        <app-photo-frame class="photo" [photo]="image" [alt]="cv().contact.fullName" />
+      }
+    }
+  </header>
+
+  @for (id of order(); track id) {
+    @switch (id) {
+      @case ('summary') {
+        @if (cv().summary) {
+          <section (click)="sectionPicked.emit(id)">
+            <h2>{{ titles().summary }}</h2>
+            <p class="text">{{ cv().summary }}</p>
+          </section>
+        }
+      }
+      @case ('experience') {
+        @if (cv().experience.length) {
+          <section (click)="sectionPicked.emit(id)">
+            <h2>{{ titles().experience }}</h2>
+            <div>
+              @for (job of cv().experience; track $index) {
+                <div class="entry">
+                  <div class="entry-head">
+                    <h3>{{ job.role }}</h3>
+                    <p class="dates">{{ join([job.start, job.end], ' – ') }}</p>
+                  </div>
+                  <p class="org">{{ join([job.company, job.location], ', ') }}</p>
+                  @if (job.bullets.length) {
+                    <ul class="bullets">
+                      @for (bullet of job.bullets; track $index) {
+                        @if (bullet) {
+                          <li>{{ bullet }}</li>
+                        }
+                      }
+                    </ul>
+                  }
+                </div>
+              }
+            </div>
+          </section>
+        }
+      }
+      @case ('projects') {
+        @if (cv().projects.length) {
+          <section (click)="sectionPicked.emit(id)">
+            <h2>{{ titles().projects }}</h2>
+            <div>
+              @for (project of cv().projects; track $index) {
+                <div class="entry">
+                  <div class="entry-head">
+                    <h3>{{ project.name }}</h3>
+                    @if (project.url) {
+                      <a class="dates" [href]="href(project.url)" target="_blank" rel="noopener">{{
+                        displayUrl(project.url)
+                      }}</a>
+                    }
+                  </div>
+                  @if (project.description) {
+                    <p class="text">{{ project.description }}</p>
+                  }
+                  @if (project.tech.length) {
+                    <p class="org">{{ project.tech.join(', ') }}</p>
+                  }
+                </div>
+              }
+            </div>
+          </section>
+        }
+      }
+      @case ('education') {
+        @if (cv().education.length) {
+          <section (click)="sectionPicked.emit(id)">
+            <h2>{{ titles().education }}</h2>
+            <div>
+              @for (item of cv().education; track $index) {
+                <div class="entry">
+                  <div class="entry-head">
+                    <h3>{{ item.degree }}</h3>
+                    <p class="dates">{{ join([item.start, item.end], ' – ') }}</p>
+                  </div>
+                  <p class="org">{{ item.institution }}</p>
+                  @if (item.details) {
+                    <p class="text">{{ item.details }}</p>
+                  }
+                </div>
+              }
+            </div>
+          </section>
+        }
+      }
+      @case ('skills') {
+        @if (cv().skills.length) {
+          <section (click)="sectionPicked.emit(id)">
+            <h2>{{ titles().skills }}</h2>
+            <div class="skills">
+              @for (group of cv().skills; track $index) {
+                <p>
+                  @if (group.name) {
+                    <strong>{{ group.name }}:</strong>
+                  }
+                  {{ group.items.join(', ') }}
+                </p>
+              }
+            </div>
+          </section>
+        }
+      }
+      @case ('languages') {
+        @if (cv().languages.length) {
+          <section (click)="sectionPicked.emit(id)">
+            <h2>{{ titles().languages }}</h2>
+            <p class="text">
+              @for (item of cv().languages; track $index) {
+                <span>{{ item.level ? item.name + ' (' + item.level + ')' : item.name }}</span
+                >{{ $last ? '' : ', ' }}
+              }
+            </p>
+          </section>
+        }
+      }
+      @case ('extras') {
+        @for (extra of cv().extras; track $index) {
+          <section (click)="sectionPicked.emit(id)">
+            <h2>{{ extra.title }}</h2>
+            <ul class="bullets">
+              @for (item of extra.items; track $index) {
+                @if (item) {
+                  <li>{{ item }}</li>
+                }
+              }
+            </ul>
+          </section>
+        }
+      }
+    }
+  }
+</article>
+
+@for (top of pageBreaks(); track $index) {
+  <div class="page-break" aria-hidden="true" [style.top.px]="top">
+    <span>Página {{ $index + 2 }}</span>
+  </div>
+}

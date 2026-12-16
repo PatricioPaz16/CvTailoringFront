@@ -1,0 +1,117 @@
+<fieldset>
+  <legend class="label">Plantilla</legend>
+  @for (template of templates; track template.id) {
+    <label class="template">
+      <input
+        type="radio"
+        name="template"
+        [checked]="store.design().templateId === template.id"
+        (change)="store.patchDesign({ templateId: template.id })"
+      />
+      <span class="thumb" [class]="'thumb thumb-' + template.id" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i>
+      </span>
+      <span>
+        <strong>{{ template.name }}</strong>
+        <span class="muted small">{{ template.description }}</span>
+        @if (store.result()?.recommendation?.templateId === template.id) {
+          <span class="recommended small">Recomendada para esta oferta</span>
+        }
+      </span>
+    </label>
+  }
+  @if (store.result()?.recommendation; as recommendation) {
+    <p class="muted small">{{ recommendation.reason }}</p>
+  }
+</fieldset>
+
+<fieldset>
+  <legend class="label">Color</legend>
+  <div class="accents">
+    @for (accent of accents; track accent.value) {
+      <label class="accent" [title]="accent.name">
+        <input
+          type="radio"
+          name="accent"
+          [attr.aria-label]="accent.name"
+          [checked]="store.design().accent === accent.value"
+          (change)="store.patchDesign({ accent: accent.value })"
+        />
+        <span [style.background]="accent.value"></span>
+      </label>
+    }
+  </div>
+</fieldset>
+
+<fieldset>
+  <legend class="label">Espaciado</legend>
+  <div class="segmented">
+    @for (density of densities; track density.id) {
+      <label>
+        <input
+          type="radio"
+          name="density"
+          [checked]="store.design().density === density.id"
+          (change)="store.patchDesign({ density: density.id })"
+        />
+        <span>{{ density.name }}</span>
+      </label>
+    }
+  </div>
+</fieldset>
+
+<fieldset>
+  <legend class="label">Foto de perfil</legend>
+  @if (store.photo(); as photo) {
+    <div class="photo-editor">
+      <app-photo-frame
+        class="crop"
+        [photo]="photo"
+        [class.dragging]="dragging()"
+        (pointerdown)="startDrag($event)"
+        (pointermove)="drag($event)"
+        (pointerup)="dragging.set(false)"
+        (pointercancel)="dragging.set(false)"
+      />
+      <div class="sliders">
+        @for (slider of sliders; track slider.key) {
+          <label class="small">
+            {{ slider.label }}
+            <input
+              type="range"
+              [min]="slider.min"
+              [max]="slider.max"
+              [step]="slider.step"
+              [value]="photo[slider.key]"
+              (input)="setFraming(slider.key, $any($event.target).valueAsNumber)"
+            />
+          </label>
+        }
+      </div>
+    </div>
+    <p class="muted small">Arrastra la foto para encuadrarla.</p>
+    <label class="check">
+      <input
+        type="checkbox"
+        [checked]="photo.visible"
+        (change)="store.patchPhoto({ visible: $any($event.target).checked })"
+      />
+      Mostrar en el CV
+    </label>
+  }
+  <div class="photo-actions">
+    <label class="file-btn">
+      {{ store.photo() ? 'Cambiar foto' : 'Subir foto' }}
+      <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onPhoto($event)" />
+    </label>
+    @if (store.photo()) {
+      <button type="button" class="link-btn" (click)="store.photo.set(null)">Quitar foto</button>
+    }
+  </div>
+  <p class="muted small">
+    {{
+      store.result()?.recommendation?.photoReason ??
+        'En EE. UU., Reino Unido y Canadá se recomienda enviar el CV sin foto.'
+    }}
+  </p>
+</fieldset>
