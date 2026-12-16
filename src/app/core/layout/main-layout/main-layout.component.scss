@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.layout-container {
+  min-height: 100vh;
+}
+
+.layout-sidenav {
+  width: 260px;
+}
+
+.layout-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.layout-main {
+  min-height: calc(100vh - 64px);
+}
+
+.active-nav {
+  background-color: rgb(238 242 255);
+  color: rgb(67 56 202);
+  border-radius: 0.5rem;
+}

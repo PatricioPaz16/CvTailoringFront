@@ -1,0 +1,43 @@
+<mat-sidenav-container class="layout-container h-full">
+  <mat-sidenav
+    #drawer
+    class="layout-sidenav border-r border-slate-200 bg-white"
+    [mode]="isHandset() ? 'over' : 'side'"
+    [opened]="isHandset() ? false : sidenavOpened()"
+  >
+    <div class="flex h-16 items-center gap-2 border-b border-slate-200 px-4">
+      <mat-icon class="text-brand-600">hub</mat-icon>
+      <span class="text-lg font-semibold text-slate-800">FrontBase</span>
+    </div>
+    <mat-nav-list class="px-2 py-4">
+      @for (item of visibleNavItems(); track item.route) {
+        <a
+          mat-list-item
+          [routerLink]="item.route"
+          routerLinkActive="active-nav"
+          (click)="onNavClick()"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="layout-content bg-slate-50">
+    <mat-toolbar class="layout-toolbar border-b border-slate-200 bg-white">
+      <button mat-icon-button type="button" aria-label="Menú" (click)="toggleSidenav()">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="flex-1 text-base font-medium text-slate-800">Panel</span>
+      @if (currentUser(); as user) {
+        <span class="mr-3 hidden text-sm text-slate-600 sm:inline">{{ user.fullName }}</span>
+        <button mat-stroked-button type="button" (click)="logout()">Salir</button>
+      }
+    </mat-toolbar>
+
+    <main class="layout-main p-4 sm:p-6">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

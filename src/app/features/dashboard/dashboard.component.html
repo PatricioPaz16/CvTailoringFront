@@ -1,0 +1,19 @@
+@if (user(); as current) {
+  <section class="space-y-6">
+    <header>
+      <h1 class="text-2xl font-semibold text-slate-900">Dashboard</h1>
+      <p class="mt-1 text-slate-600">Bienvenido, {{ current.fullName }}.</p>
+    </header>
+
+    <mat-card class="rounded-xl border border-slate-200 shadow-sm">
+      <mat-card-content class="space-y-3 p-6">
+        <p class="text-sm text-slate-600">Email</p>
+        <p class="font-medium text-slate-900">{{ current.email }}</p>
+        <p class="text-sm text-slate-600">Rol</p>
+        <mat-chip-set>
+          <mat-chip highlighted>{{ current.role.name }}</mat-chip>
+        </mat-chip-set>
+      </mat-card-content>
+    </mat-card>
+  </section>
+}
