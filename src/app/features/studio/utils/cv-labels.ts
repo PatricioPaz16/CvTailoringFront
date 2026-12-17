@@ -30,3 +30,9 @@ export function toHref(url: string): string {
 export function joinPresent(parts: string[], separator: string): string {
   return parts.filter((part) => part.trim()).join(separator);
 }
+
+/** Término completo: "Java" no está en "JavaScript". */
+export function hasTerm(text: string, term: string): boolean {
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\d])${escaped}(?![\\p{L}\\d+#])`, 'iu').test(text);
+}

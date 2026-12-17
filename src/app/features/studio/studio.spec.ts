@@ -7,7 +7,9 @@ import { CvDocument, EMPTY_CV } from './models/cv.models';
 import { TEMPLATES } from './models/design.options';
 import { StudioStore } from './services/studio.store';
 import { cvToText, exportName } from './utils/cv-export';
-import { toHref } from './utils/cv-labels';
+import { hasTerm, toHref } from './utils/cv-labels';
+import { cvToLatex } from './utils/cv-latex';
+import { portraitCrop } from './utils/formal-photo';
 
 const cv: CvDocument = {
   ...EMPTY_CV,
@@ -38,6 +40,36 @@ describe('cv export', () => {
     expect(toHref('http://ana.dev')).toBe('http://ana.dev');
   });
 
+  it('writes LaTeX with every special character escaped', () => {
+    const source = cvToLatex(
+      {
+        ...cv,
+        summary: 'Subí 20% en C# & R_D {a\\b} ~$5^2',
+        contact: { ...cv.contact, links: [{ label: '', url: 'ana.dev/a%20b#x_y' }] },
+      },
+      'es',
+      TEMPLATES[3].sections,
+    );
+    expect(source).toContain(
+      'Subí 20\\% en C\\# \\& R\\_D \\{a\\textbackslash{}b\\} \\textasciitilde{}\\$5\\textasciicircum{}2',
+    );
+    expect(source).toContain('\\href{https://ana.dev/a\\%20b\\#x_y}');
+    expect(source.match(/\\begin\{/g)).toHaveLength(source.match(/\\end\{/g)!.length);
+  });
+
+  it('matches whole terms only', () => {
+    expect(hasTerm('JavaScript y C#', 'Java')).toBe(false);
+    expect(hasTerm('JavaScript y C#', 'c#')).toBe(true);
+  });
+
+  it('keeps the portrait crop inside the photo', () => {
+    const image = { width: 400, height: 500 };
+    const crop = portraitCrop({ originX: 320, originY: 10, width: 70, height: 70 }, image);
+    expect(crop.width / crop.height).toBeCloseTo(0.8);
+    expect(crop.x + crop.width).toBeLessThanOrEqual(400);
+    expect(crop.y).toBe(0);
+  });
+
   it('builds a valid file name', () => {
     expect(exportName(cv, 'Full Stack: Senior')).toBe('CV - Ana Demo - Full Stack Senior');
   });
@@ -57,6 +89,16 @@ describe('StudioStore', () => {
     expect(store.cv().contact.links).toHaveLength(1);
     expect(EMPTY_CV.contact.links).toHaveLength(0);
     expect(store.edited()).toBe(true);
+  });
+
+  it('adds a confirmed skill next to its sibling and to the source text', () => {
+    const store = TestBed.inject(StudioStore);
+    store.cv.set(cv);
+    store.addSkill('PostgreSQL', 'SQL');
+    store.addSkill('Express', 'NestJS');
+    expect(store.cv().skills[0].items).toEqual(['NestJS', 'Express', 'SQL', 'PostgreSQL']);
+    expect(store.input().cvText).toContain('También manejo: PostgreSQL');
+    expect(cv.skills[0].items).toHaveLength(2);
   });
 
   it('sends the key only as a header and reports server messages', () => {

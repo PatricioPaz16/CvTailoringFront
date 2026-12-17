@@ -84,6 +84,28 @@ dl {
     font-size: 13px;
   }
 
+  li:has(button) {
+    padding: 0;
+  }
+
+  button {
+    padding: 2px 7px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &.related li {
+    background: var(--line);
+    color: var(--ink);
+  }
+
   &.missing li {
     background: var(--bad-bg);
     color: var(--bad);

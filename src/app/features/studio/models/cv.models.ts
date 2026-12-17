@@ -1,5 +1,5 @@
 export type Language = 'es' | 'en';
-export type TemplateId = 'corporate' | 'technical' | 'contemporary';
+export type TemplateId = 'corporate' | 'technical' | 'contemporary' | 'latex';
 export type Density = 'compact' | 'normal' | 'relaxed';
 
 export interface CvLink {
@@ -77,6 +77,8 @@ export interface CvDesign {
 /** Encuadre no destructivo: la imagen original se conserva y solo cambia la vista. */
 export interface CvPhoto {
   src: string;
+  /** La foto subida, si `src` es la versión formal. */
+  original?: string;
   visible: boolean;
   zoom: number;
   x: number;

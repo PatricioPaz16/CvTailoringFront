@@ -31,7 +31,8 @@ src/app/features/studio/
 ## Notas
 
 - El estado vive en `sessionStorage`: resiste una recarga y desaparece al cerrar la pestaña.
-- La foto se reduce y encuadra en el navegador. Nunca se envía al servidor.
+- La foto se reduce, encuadra y pasa a retrato formal en el navegador (MediaPipe). Nunca se envía
+  al servidor; solo se descargan los modelos de Google.
 - El PDF se genera con la impresión del navegador, con texto seleccionable. Usa Chrome o Edge 130+
   para conservar los márgenes en todas las páginas.
 - En `cv-sheet` no uses `position` en los textos: cambia el orden en que se escriben en el PDF y un

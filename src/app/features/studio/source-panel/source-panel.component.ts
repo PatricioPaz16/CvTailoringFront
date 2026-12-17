@@ -10,7 +10,7 @@ import { SourceInput, StudioStore } from '../services/studio.store';
 })
 export class SourcePanelComponent {
   protected readonly store = inject(StudioStore);
-  protected readonly accept = '.pdf,.docx,.txt,.json';
+  protected readonly accept = '.pdf,.docx,.tex,.txt,.json';
   protected readonly languages: { value: SourceInput['language']; label: string }[] = [
     { value: 'auto', label: 'El de la oferta' },
     { value: 'es', label: 'Español' },

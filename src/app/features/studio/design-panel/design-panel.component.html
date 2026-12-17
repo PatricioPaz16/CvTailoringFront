@@ -90,6 +90,19 @@
       </div>
     </div>
     <p class="muted small">Arrastra la foto para encuadrarla.</p>
+    @if (photo.original; as original) {
+      <button type="button" class="btn" (click)="restorePhoto(original)">
+        Volver a la original
+      </button>
+    } @else {
+      <button type="button" class="btn" [disabled]="formalizing()" (click)="formalize()">
+        {{ formalizing() ? 'Preparando el retrato…' : 'Hacerla más formal con IA' }}
+      </button>
+    }
+    <p class="muted small">
+      Pone un fondo de estudio acorde a la oferta, centra el rostro y ajusta el contraste. No cambia
+      tu cara ni tu ropa, y la foto no sale de tu navegador.
+    </p>
     <label class="check">
       <input
         type="checkbox"

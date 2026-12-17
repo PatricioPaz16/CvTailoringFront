@@ -6,6 +6,7 @@ import { EMPTY, catchError, debounceTime, finalize, switchMap } from 'rxjs';
 import { CvDesign, CvDocument, CvPhoto, EMPTY_CV, Language, SectionId } from '../models/cv.models';
 import { TEMPLATES } from '../models/design.options';
 import { AtsReport, TailoringResponse } from '../models/tailoring.models';
+import { hasTerm } from '../utils/cv-labels';
 import { TailoringApiService } from './tailoring-api.service';
 
 const STORAGE_KEY = 'cv-studio';
@@ -108,6 +109,26 @@ export class StudioStore {
     change(draft);
     this.cv.set(draft);
     this.edited.set(true);
+  }
+
+  /** Agrega una habilidad confirmada por la persona, junto a `near` si ya figura. */
+  addSkill(term: string, near = ''): void {
+    const add = (cv: CvDocument) => {
+      const group = near && cv.skills.find((g) => g.items.some((item) => hasTerm(item, near)));
+      if (group) {
+        group.items.splice(group.items.findIndex((item) => hasTerm(item, near)) + 1, 0, term);
+      } else if (cv.skills.length) {
+        cv.skills[cv.skills.length - 1].items.push(term);
+      } else {
+        cv.skills.push({ name: '', items: [term] });
+      }
+    };
+    this.edit(add);
+    // También al origen: si no, la próxima adaptación la descartaría por falta de respaldo.
+    const { cvText, cv } = this.input();
+    const source = structuredClone(cv);
+    if (source) add(source);
+    this.patchInput({ cvText: `${cvText.trimEnd()}\nTambién manejo: ${term}`, cv: source });
   }
 
   patchDesign(patch: Partial<CvDesign>): void {

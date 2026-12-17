@@ -40,11 +40,16 @@
 
     <section>
       <h3>Palabras clave de la oferta</h3>
+      <p class="muted small">
+        Pulsa + solo en lo que de verdad manejas: se agrega a tus habilidades y sube el puntaje.
+      </p>
       @if (ats.missingRequired.length) {
         <h4>Exigidas que no están en tu CV</h4>
         <ul class="terms missing">
           @for (term of ats.missingRequired; track term) {
-            <li>{{ term }}</li>
+            <li>
+              <button type="button" (click)="store.addSkill(term)">+ {{ term }}</button>
+            </li>
           }
         </ul>
       }
@@ -52,7 +57,9 @@
         <h4>Deseables que no están en tu CV</h4>
         <ul class="terms optional">
           @for (term of ats.missingPreferred; track term) {
-            <li>{{ term }}</li>
+            <li>
+              <button type="button" (click)="store.addSkill(term)">+ {{ term }}</button>
+            </li>
           }
         </ul>
       }
@@ -67,6 +74,24 @@
         <p class="muted">No se reconocieron términos concretos en la oferta.</p>
       }
     </section>
+
+    @if (variants().length) {
+      <section>
+        <h3>Variantes que también buscan los filtros</h3>
+        @for (variant of variants(); track variant.term) {
+          <h4>Si manejas {{ variant.term }}, quizá también</h4>
+          <ul class="terms related">
+            @for (option of variant.options; track option) {
+              <li>
+                <button type="button" (click)="store.addSkill(option, variant.term)">
+                  + {{ option }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
 
     @if (ats.suggestions.length) {
       <section>

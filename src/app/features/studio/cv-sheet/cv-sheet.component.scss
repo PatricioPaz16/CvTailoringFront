@@ -244,6 +244,58 @@ strong {
   }
 }
 
+/* LaTeX: el artículo clásico de Overleaf, con su tipografía Computer Modern */
+:host(.tpl-latex) {
+  font-family: 'CMU Serif', 'Latin Modern Roman', Georgia, serif;
+  font-weight: 500;
+
+  .identity {
+    flex: 1;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 2.5em;
+  }
+
+  .contact {
+    justify-content: center;
+    column-gap: 0;
+
+    li:not(:last-child)::after {
+      content: '|';
+      margin: 0 0.6em;
+    }
+  }
+
+  h2 {
+    margin-bottom: 1.6mm;
+    border-bottom: 0.2mm solid var(--accent);
+    font-size: 1em;
+    /* Imita las versalitas: las reales de esta fuente no se pueden leer en el PDF. */
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+
+    &::first-letter {
+      font-size: 1.3em;
+    }
+  }
+
+  h3,
+  strong {
+    font-weight: 700;
+  }
+
+  .org {
+    font-style: italic;
+  }
+
+  .dates,
+  .org {
+    color: inherit;
+  }
+}
+
 .page-break {
   position: absolute;
   left: 0;

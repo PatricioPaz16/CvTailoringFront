@@ -1,4 +1,4 @@
-const MAX_SIDE = 900;
+const MAX_SIDE = 1400;
 
 /** Reduce la foto en el navegador: nunca se envía al servidor. */
 export async function readPhoto(file: File): Promise<string> {

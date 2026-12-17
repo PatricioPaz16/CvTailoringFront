@@ -11,6 +11,15 @@
     </button>
     <button
       type="button"
+      class="btn"
+      title="Envía el texto del CV a overleaf.com y lo abre como proyecto LaTeX"
+      [disabled]="store.isEmpty()"
+      (click)="exportOverleaf()"
+    >
+      Overleaf
+    </button>
+    <button
+      type="button"
       class="btn btn-primary"
       [disabled]="store.isEmpty()"
       (click)="exportPdf()"

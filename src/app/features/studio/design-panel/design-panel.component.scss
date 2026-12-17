@@ -72,6 +72,15 @@ fieldset {
   margin-left: 14px;
 }
 
+.thumb-latex i:first-child {
+  align-self: center;
+}
+
+.thumb-latex i:nth-child(2n) {
+  height: 1px;
+  background: var(--ink);
+}
+
 .accents {
   display: flex;
   gap: 10px;

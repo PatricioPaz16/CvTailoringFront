@@ -4,6 +4,7 @@ import { NotificationService } from '../../../core/services/notification.service
 import { ACCENTS, DENSITIES, TEMPLATES } from '../models/design.options';
 import { PhotoFrameComponent } from '../photo-frame/photo-frame.component';
 import { StudioStore } from '../services/studio.store';
+import { PhotoError, formalizePhoto } from '../utils/formal-photo';
 import { readPhoto } from '../utils/photo';
 
 const clamp = (value: number) => Math.min(100, Math.max(0, value));
@@ -28,6 +29,7 @@ export class DesignPanelComponent {
     { key: 'y', label: 'Vertical', min: 0, max: 100, step: 1 },
   ] as const;
   protected readonly dragging = signal(false);
+  protected readonly formalizing = signal(false);
 
   protected async onPhoto(event: Event): Promise<void> {
     const element = event.target as HTMLInputElement;
@@ -39,6 +41,30 @@ export class DesignPanelComponent {
     } catch {
       this.notification.error('No se pudo leer la imagen. Usa un archivo JPG, PNG o WebP.');
     }
+  }
+
+  protected async formalize(): Promise<void> {
+    const photo = this.store.photo();
+    if (!photo) return;
+    this.formalizing.set(true);
+    try {
+      const src = await formalizePhoto(photo.src, this.store.result()?.offer.sector);
+      // Pudo cambiar o quitar la foto mientras se procesaba.
+      if (this.store.photo()?.src !== photo.src) return;
+      this.store.patchPhoto({ src, original: photo.src, zoom: 1, x: 50, y: 50 });
+    } catch (error) {
+      this.notification.error(
+        error instanceof PhotoError
+          ? error.message
+          : 'No se pudo procesar la foto. Revisa tu conexión e inténtalo de nuevo.',
+      );
+    } finally {
+      this.formalizing.set(false);
+    }
+  }
+
+  protected restorePhoto(original: string): void {
+    this.store.patchPhoto({ src: original, original: undefined, zoom: 1, x: 50, y: 50 });
   }
 
   protected setFraming(key: 'zoom' | 'x' | 'y', value: number): void {

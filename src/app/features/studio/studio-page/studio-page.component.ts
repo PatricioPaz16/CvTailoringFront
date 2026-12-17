@@ -16,6 +16,7 @@ import { SectionId } from '../models/cv.models';
 import { StudioStore } from '../services/studio.store';
 import { SourcePanelComponent } from '../source-panel/source-panel.component';
 import { cvToText, downloadFile, exportName } from '../utils/cv-export';
+import { cvToLatex, openInOverleaf } from '../utils/cv-latex';
 
 type Tab = 'source' | 'content' | 'design' | 'ats' | 'preview';
 
@@ -80,6 +81,12 @@ export class StudioPageComponent {
   protected exportText(): void {
     const text = cvToText(this.store.cv(), this.store.language(), this.store.template().sections);
     downloadFile(text, `${this.fileName()}.txt`, 'text/plain');
+  }
+
+  protected exportOverleaf(): void {
+    openInOverleaf(
+      cvToLatex(this.store.cv(), this.store.language(), this.store.template().sections),
+    );
   }
 
   protected exportJson(): void {

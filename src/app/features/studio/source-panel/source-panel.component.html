@@ -41,7 +41,7 @@
       class="field"
       rows="10"
       maxlength="40000"
-      placeholder="Pega tu CV o sube un PDF, DOCX, TXT o JSON de hasta 5 MB."
+      placeholder="Pega tu CV o sube un PDF, DOCX, TEX, TXT o JSON de hasta 5 MB."
       [value]="store.input().cvText"
       (input)="store.patchInput({ cvText: $any($event.target).value, cv: null })"
     ></textarea>

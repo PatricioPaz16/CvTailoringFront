@@ -140,6 +140,7 @@ nav {
   }
 
   .topbar-actions {
+    flex-wrap: wrap;
     gap: 6px;
 
     .btn {

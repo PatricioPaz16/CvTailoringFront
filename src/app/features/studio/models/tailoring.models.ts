@@ -16,6 +16,7 @@ export interface TailoringRequest {
 export interface OfferKeyword {
   term: string;
   aliases: string[];
+  related?: string[];
   kind: 'hard' | 'soft';
   importance: 'required' | 'preferred';
 }

@@ -27,6 +27,12 @@ export const TEMPLATES: TemplateOption[] = [
     description: 'Títulos al margen. Startups, diseño, marketing.',
     sections: ['summary', 'experience', 'projects', 'skills', 'education', 'languages', 'extras'],
   },
+  {
+    id: 'latex',
+    name: 'LaTeX',
+    description: 'El clásico de Overleaf. Tecnología, ciencia, academia.',
+    sections: ['summary', 'education', 'experience', 'projects', 'skills', 'languages', 'extras'],
+  },
 ];
 
 export const ACCENTS = [
