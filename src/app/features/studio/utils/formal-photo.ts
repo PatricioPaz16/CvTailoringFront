@@ -4,8 +4,7 @@ const HEIGHT = 1000;
 /** En un retrato profesional la cara ocupa algo más de un tercio del alto. */
 const FACE_RATIO = 0.36;
 const FACE_CENTER_Y = 0.45;
-/** El modelo que cambia la ropa solo admite referencias de menos de 512 px. */
-const REFERENCE = { width: 408, height: 510 };
+const REFERENCE = { width: 832, height: 1040 };
 const CLOSE_UP_RATIO = 0.6;
 
 /** Centro y borde del fondo de estudio, según el sector de la oferta. */
@@ -64,7 +63,7 @@ export async function formalizePhoto(src: string, sector = ''): Promise<string> 
   return toDataUrl(await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 }));
 }
 
-/** Retrato y primer plano pequeños: es lo único que sale del navegador al cambiar la ropa. */
+/** Retrato y primer plano de la cara: es lo único que sale del navegador al cambiar la ropa. */
 export async function photoReferences(src: string): Promise<{ portrait: Blob; face: Blob }> {
   const { image, face } = await findFace(src);
   const reference = (ratio: number) =>
@@ -73,7 +72,7 @@ export async function photoReferences(src: string): Promise<{ portrait: Blob; fa
       portraitCrop(face, image, ratio),
       REFERENCE.width,
       REFERENCE.height,
-    ).canvas.convertToBlob({ type: 'image/jpeg', quality: 0.95 });
+    ).canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 });
   const [portrait, closeUp] = await Promise.all([reference(FACE_RATIO), reference(CLOSE_UP_RATIO)]);
   image.close();
   return { portrait, face: closeUp };

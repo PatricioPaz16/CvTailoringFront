@@ -32,7 +32,7 @@ src/app/features/studio/
 
 - El estado vive en `sessionStorage`: resiste una recarga y desaparece al cerrar la pestaña.
 - La foto se reduce y encuadra en el navegador. "Solo el fondo" también se hace ahí (MediaPipe). Los
-  estilos que cambian la ropa envían dos recortes de 408 × 510 px a la API, que usa Cloudflare.
+  estilos que cambian la ropa envían dos recortes de la foto a la API, que usa Gemini.
 - El PDF se genera con la impresión del navegador, con texto seleccionable. Usa Chrome o Edge 130+
   para conservar los márgenes en todas las páginas.
 - En `cv-sheet` no uses `position` en los textos: cambia el orden en que se escriben en el PDF y un
