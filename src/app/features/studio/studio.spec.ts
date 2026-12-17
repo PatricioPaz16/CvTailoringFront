@@ -68,6 +68,8 @@ describe('cv export', () => {
     expect(crop.width / crop.height).toBeCloseTo(0.8);
     expect(crop.x + crop.width).toBeLessThanOrEqual(400);
     expect(crop.y).toBe(0);
+    const face = { originX: 150, originY: 150, width: 100, height: 100 };
+    expect(portraitCrop(face, image, 0.6).height).toBeLessThan(portraitCrop(face, image).height);
   });
 
   it('builds a valid file name', () => {

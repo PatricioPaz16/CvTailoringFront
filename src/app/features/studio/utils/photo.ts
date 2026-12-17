@@ -1,6 +1,6 @@
 const MAX_SIDE = 1400;
 
-/** Reduce la foto en el navegador: nunca se envía al servidor. */
+/** Reduce la foto en el navegador, sin enviarla al servidor. */
 export async function readPhoto(file: File): Promise<string> {
   const bitmap = await createImageBitmap(file);
   const ratio = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));

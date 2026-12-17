@@ -4,6 +4,9 @@ const HEIGHT = 1000;
 /** En un retrato profesional la cara ocupa algo más de un tercio del alto. */
 const FACE_RATIO = 0.36;
 const FACE_CENTER_Y = 0.45;
+/** El modelo que cambia la ropa solo admite referencias de menos de 512 px. */
+const REFERENCE = { width: 408, height: 510 };
+const CLOSE_UP_RATIO = 0.6;
 
 /** Centro y borde del fondo de estudio, según el sector de la oferta. */
 const BACKDROPS = {
@@ -27,29 +30,8 @@ export class PhotoError extends Error {}
  * y contraste; nunca la cara, el tono de piel ni la ropa.
  */
 export async function formalizePhoto(src: string, sector = ''): Promise<string> {
-  const { FaceDetector, FilesetResolver, ImageSegmenter } = await import('@mediapipe/tasks-vision');
-  const vision = await FilesetResolver.forVisionTasks('/mediapipe');
-  const image = await createImageBitmap(await (await fetch(src)).blob());
-
-  const detector = await FaceDetector.createFromOptions(vision, {
-    baseOptions: {
-      modelAssetPath: `${MODELS}/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite`,
-    },
-    runningMode: 'IMAGE',
-  });
-  const faces = detector.detect(image).detections;
-  detector.close();
-  const face = faces[0]?.boundingBox;
-  if (!face)
-    throw new PhotoError('No se ve bien la cara. Prueba con una foto de frente y con luz.');
-  if (faces.length > 1)
-    throw new PhotoError('Hay más de una cara. Usa una foto donde salgas solo tú.');
-
-  const crop = portraitCrop(face, image);
-  const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
-  const context = canvas.getContext('2d', { willReadFrequently: true })!;
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, WIDTH, HEIGHT);
+  const { ImageSegmenter, vision, image, face } = await findFace(src);
+  const { canvas, context } = cropTo(image, portraitCrop(face, image), WIDTH, HEIGHT);
   image.close();
 
   const segmenter = await ImageSegmenter.createFromOptions(vision, {
@@ -82,12 +64,62 @@ export async function formalizePhoto(src: string, sector = ''): Promise<string> 
   return toDataUrl(await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 }));
 }
 
+/** Retrato y primer plano pequeños: es lo único que sale del navegador al cambiar la ropa. */
+export async function photoReferences(src: string): Promise<{ portrait: Blob; face: Blob }> {
+  const { image, face } = await findFace(src);
+  const reference = (ratio: number) =>
+    cropTo(
+      image,
+      portraitCrop(face, image, ratio),
+      REFERENCE.width,
+      REFERENCE.height,
+    ).canvas.convertToBlob({ type: 'image/jpeg', quality: 0.95 });
+  const [portrait, closeUp] = await Promise.all([reference(FACE_RATIO), reference(CLOSE_UP_RATIO)]);
+  image.close();
+  return { portrait, face: closeUp };
+}
+
+async function findFace(src: string) {
+  const { FaceDetector, FilesetResolver, ImageSegmenter } = await import('@mediapipe/tasks-vision');
+  const vision = await FilesetResolver.forVisionTasks('/mediapipe');
+  const image = await createImageBitmap(await (await fetch(src)).blob());
+
+  const detector = await FaceDetector.createFromOptions(vision, {
+    baseOptions: {
+      modelAssetPath: `${MODELS}/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite`,
+    },
+    runningMode: 'IMAGE',
+  });
+  const faces = detector.detect(image).detections;
+  detector.close();
+  const face = faces[0]?.boundingBox;
+  if (!face)
+    throw new PhotoError('No se ve bien la cara. Prueba con una foto de frente y con luz.');
+  if (faces.length > 1)
+    throw new PhotoError('Hay más de una cara. Usa una foto donde salgas solo tú.');
+  return { ImageSegmenter, vision, image, face };
+}
+
+function cropTo(
+  image: ImageBitmap,
+  crop: ReturnType<typeof portraitCrop>,
+  width: number,
+  height: number,
+) {
+  const canvas = new OffscreenCanvas(width, height);
+  const context = canvas.getContext('2d', { willReadFrequently: true })!;
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, width, height);
+  return { canvas, context };
+}
+
 /** Recorte 4:5 centrado en la cara y siempre dentro de la imagen. */
 export function portraitCrop(
   face: { originX: number; originY: number; width: number; height: number },
   image: { width: number; height: number },
+  faceRatio = FACE_RATIO,
 ) {
-  const height = Math.min(face.height / FACE_RATIO, image.height, image.width * (HEIGHT / WIDTH));
+  const height = Math.min(face.height / faceRatio, image.height, image.width * (HEIGHT / WIDTH));
   const width = height * (WIDTH / HEIGHT);
   const within = (value: number, max: number) => Math.min(Math.max(0, value), max);
   return {

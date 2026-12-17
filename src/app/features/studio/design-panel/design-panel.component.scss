@@ -151,6 +151,22 @@ fieldset {
   margin: 8px 0;
 }
 
+.photo-style {
+  margin: 16px 0;
+}
+
+.photo-option {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 0;
+  cursor: pointer;
+
+  .small {
+    display: block;
+  }
+}
+
 .photo-actions {
   display: flex;
   gap: 16px;

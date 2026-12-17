@@ -43,6 +43,15 @@ export const ACCENTS = [
   { name: 'Burdeos', value: '#7a2436' },
 ];
 
+export type PhotoStyle = 'formal' | 'semiformal' | 'custom' | 'backdrop';
+
+export const PHOTO_STYLES: { id: PhotoStyle; name: string; description: string }[] = [
+  { id: 'formal', name: 'Formal', description: 'Traje y corbata, con una oficina de fondo.' },
+  { id: 'semiformal', name: 'Semiformal', description: 'Camisa y fondo blanco.' },
+  { id: 'custom', name: 'Personalizado', description: 'Tú describes la ropa y el fondo.' },
+  { id: 'backdrop', name: 'Solo el fondo', description: 'Tu misma ropa con fondo de estudio.' },
+];
+
 export const DENSITIES: { id: Density; name: string }[] = [
   { id: 'compact', name: 'Compacta' },
   { id: 'normal', name: 'Normal' },

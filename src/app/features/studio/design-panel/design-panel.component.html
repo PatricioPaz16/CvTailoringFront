@@ -90,19 +90,52 @@
       </div>
     </div>
     <p class="muted small">Arrastra la foto para encuadrarla.</p>
-    @if (photo.original; as original) {
-      <button type="button" class="btn" (click)="restorePhoto(original)">
-        Volver a la original
-      </button>
-    } @else {
-      <button type="button" class="btn" [disabled]="formalizing()" (click)="formalize()">
-        {{ formalizing() ? 'Preparando el retrato…' : 'Hacerla más formal con IA' }}
-      </button>
-    }
-    <p class="muted small">
-      Pone un fondo de estudio acorde a la oferta, centra el rostro y ajusta el contraste. No cambia
-      tu cara ni tu ropa, y la foto no sale de tu navegador.
-    </p>
+    <fieldset class="photo-style">
+      <legend class="label">Cambiar ropa y fondo con IA</legend>
+      @for (style of photoStyles; track style.id) {
+        <label class="photo-option">
+          <input
+            type="radio"
+            name="photo-style"
+            [checked]="photoStyle() === style.id"
+            (change)="photoStyle.set(style.id)"
+          />
+          <span>
+            {{ style.name }}
+            <span class="muted small">{{ style.description }}</span>
+          </span>
+        </label>
+      }
+      @if (photoStyle() === 'custom') {
+        <label class="label" for="photo-request">¿Cómo quieres salir?</label>
+        <input
+          id="photo-request"
+          class="field"
+          maxlength="200"
+          placeholder="Ponme ropa de chef, en una cocina"
+          [value]="photoRequest()"
+          (input)="photoRequest.set($any($event.target).value)"
+        />
+      }
+      <div class="photo-actions">
+        <button type="button" class="btn" [disabled]="!canStyle()" (click)="stylePhoto()">
+          {{ styling() ? 'Preparando tu foto…' : 'Aplicar a la foto' }}
+        </button>
+        @if (photo.original; as original) {
+          <button type="button" class="link-btn" (click)="restorePhoto(original)">
+            Volver a la original
+          </button>
+        }
+      </div>
+      <p class="muted small">
+        @if (photoStyle() === 'backdrop') {
+          Se hace en tu navegador: la foto no se envía a ningún sitio.
+        } @else {
+          Tu foto se envía a Cloudflare para editarla y no la guardamos. Úsala solo si es tuya y
+          eres mayor de edad. Revisa que te siga pareciendo a ti; si no, vuelve a aplicar.
+        }
+      </p>
+    </fieldset>
     <label class="check">
       <input
         type="checkbox"

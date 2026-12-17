@@ -7,7 +7,7 @@ import { CvDesign, CvDocument, CvPhoto, EMPTY_CV, Language, SectionId } from '..
 import { TEMPLATES } from '../models/design.options';
 import { AtsReport, TailoringResponse } from '../models/tailoring.models';
 import { hasTerm } from '../utils/cv-labels';
-import { TailoringApiService } from './tailoring-api.service';
+import { TailoringApiService, apiErrorMessage } from './tailoring-api.service';
 
 const STORAGE_KEY = 'cv-studio';
 const MIN_LENGTH = 80;
@@ -190,20 +190,7 @@ export class StudioStore {
   }
 
   private fail(error: HttpErrorResponse): void {
-    const message: unknown = error.error?.message;
-    if (error.status === 0) {
-      this.error.set('No hay conexión con la API. Comprueba que el backend esté en marcha.');
-    } else if (error.status === 413 && message === 'File too large') {
-      this.error.set('El archivo supera los 5 MB.');
-    } else {
-      this.error.set(
-        Array.isArray(message)
-          ? message.join(' ')
-          : typeof message === 'string'
-            ? message
-            : 'Algo falló en el servidor. Inténtalo de nuevo.',
-      );
-    }
+    this.error.set(apiErrorMessage(error));
   }
 
   private save(): void {
